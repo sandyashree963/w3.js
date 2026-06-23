@@ -1,0 +1,59 @@
+# Core Backups & Archives (Large files)
+Backup/
+backups/
+reference/
+*.zip
+*.sql
+*.log
+
+# Dependencies
+node_modules/
+jspm_packages/
+pnpm-lock.yaml
+*.lock
+.idea/
+.vscode/
+.DS_Store
+
+# Backend runtime
+backend/node_modules/
+backend/backups/
+backend/server_restart_*.log
+backend/*.log
+backend/pdf_output.txt
+backend/user_manual_output.txt
+
+# Flutter & Mobile dependencies/builds
+apps/tubulu_mobile/.dart_tool/
+apps/tubulu_mobile/.flutter-plugins
+apps/tubulu_mobile/.flutter-plugins-dependencies
+apps/tubulu_mobile/.packages
+apps/tubulu_mobile/build/
+apps/tubulu_mobile/ios/.symlinks/
+apps/tubulu_mobile/ios/Pods/
+apps/tubulu_mobile/ios/Runner/GeneratedPluginRegistrant.*
+apps/tubulu_mobile/android/.gradle/
+apps/tubulu_mobile/android/local.properties
+
+# React Native / Node in Apps
+apps/admin_portal/node_modules/
+apps/admin_portal/dist/
+apps/admin_portal/build/
+apps/admin_portal/playwright-report/
+apps/admin_portal/test-results/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environments & Keys
+.env
+**/.env
+*.env.*
+
+# Local Logs & Media
+*.log
+**/*.log
+*.wav
+**/*.wav
+**/coverage/

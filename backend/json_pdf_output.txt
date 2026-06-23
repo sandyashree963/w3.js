@@ -1,0 +1,1114 @@
+--- START PDF TEXT ---
+=== PAGE 1 ===
+PINNACLE - JSON API
+PINNACLE REFERENCE DOCUMENT
+JSON API
+© PINNACLE 1
+=== PAGE 2 ===
+PINNACLE - JSON API
+Table of Contents
+Overview .................................................................................................................................................. 4
+Feature Supported by this API ................................................................................................................. 4
+Parameters Specification ......................................................................................................................... 4
+Parameters Supported by the API ....................................................................................................... 5
+Note on Content Types .................................................................................................................... 9
+Authorization .......................................................................................................................................... 11
+Sample JSON API ................................................................................................................................. 11
+Request Format ................................................................................................................................. 11
+One 2 One (single message to a single recipient) ......................................................................... 11
+One 2 Many (single message to multiple recipients) ..................................................................... 12
+Many 2 Many (multiple sets of a specific single message to a specific single number) ................. 13
+Many 2 many (multiple messages to multiple recipients in a single batch) ................................... 14
+Response Format .............................................................................................................................. 15
+Success Response ........................................................................................................................ 15
+Failure Response ........................................................................................................................... 16
+Status Code Reference ..................................................................................................................... 16
+Sample Format of Possible Responses ............................................................................................. 17
+Success ......................................................................................................................................... 17
+Invalid XML Version ....................................................................................................................... 17
+Invalid JSON Version ..................................................................................................................... 18
+Invalid API Version ........................................................................................................................ 18
+Invalid Request .............................................................................................................................. 19
+Account Deactivated ...................................................................................................................... 19
+Invalid Credential ........................................................................................................................... 19
+Account Expired ............................................................................................................................ 20
+Account Suspended....................................................................................................................... 20
+Account Inactivated ....................................................................................................................... 20
+Invalid Encrypt Value ..................................................................................................................... 21
+Empty Mobile Number ................................................................................................................... 21
+Invalid Mobile Number ................................................................................................................... 21
+Empty Message ............................................................................................................................. 22
+Schedule Feature Disabled ........................................................................................................... 22
+Invalid Schedule Time ................................................................................................................... 22
+Exceed Schedule Time .................................................................................................................. 22
+Invalid Message Type .................................................................................................................... 23
+Destination Port Invalid .................................................................................................................. 23
+Invalid Expire Value ....................................................................................................................... 23
+© PINNACLE 2
+=== PAGE 3 ===
+PINNACLE - JSON API
+Invalid Expire Time ........................................................................................................................ 24
+Invalid Append Country Code ........................................................................................................ 24
+Customer Reference Id exceeds length ........................................................................................ 24
+TRA Blockout ................................................................................................................................. 25
+Schedule Time in TRA Blockout .................................................................................................... 25
+Empty Header ................................................................................................................................ 25
+Invalid Header................................................................................................................................ 26
+Unauthorized Request ................................................................................................................... 26
+Invalid DLT Entity Id ....................................................................................................................... 26
+Invalid DLT Template Id ................................................................................................................. 27
+Invalid Source IP ............................................................................................................................ 27
+API Service Disabled ..................................................................................................................... 27
+Invalid Country Code ..................................................................................................................... 27
+Internal Error .................................................................................................................................. 28
+Unknown Error Code ..................................................................................................................... 28
+© PINNACLE 3
+=== PAGE 4 ===
+PINNACLE - JSON API
+Overview
+This guide provides specifications of the JSON based API connectivity provided by PINNACLE
+to its customers to subscribe to PINNACLE SMS Service. This guide is intended for developers
+planning on integrating their systems with the PINNACLE SMS service.
+This guide assumes that you are familiar with and have experience in applying the following
+technologies and concepts:
+• Invoking the HTTP API request using JSON payload.
+Feature Supported by this API
+The features supported by this JSON API are as follows.
+• One 2 One (single message to a single recipient)
+• One 2 Many (single message to multiple recipients)
+• Many 2 Many (multiple set of messages to multiple sets of recipients in a single batch)
+• Many 2 Many (multiple messages to multiple recipients in a single batch)
+Parameters Specification
+This API can include the following parameters as per the requirement. Any other parameters
+will be considered invalid and ignored.
+© PINNACLE 4
+=== PAGE 5 ===
+PINNACLE - JSON
+API
+Parameters Supported by the API
+Parameter Type Description Comments Parameter
+Name
+Is
+Possible values Default
+Mandatory
+value
+API Version To specify the
+version of this
+Query String API.
+version Yes 1.0 1.0
+API-Access-Key A unique key to
+identify the
+customer.
+Key will be provided by
+PINNACLE.
+accesskey No XXX…X Not
+applicable
+Encryption To decrypt the
+message and
+mobile number
+after receiving.
+The decryption is based on the
+unique Customer's Key
+provided by PINNACLE.
+encrypt No 1 / 0 0
+Schedule Time To specify the
+scheduled time for
+the message to be
+sent out
+A string representing the date
+and time in the below format
+'yyyy-MM-dd HH:mm:ss'.
+The minimum Schedule time is
+CurrentTime + 15 Minutes
+The maximum Schedule time is
+CurrentDate + 3 Months.
+Note: The date and time
+specified here is based on the
+customer’s timezone specified
+in the user_config table.
+schedule_time No XXXXXX null
+MSISDN To specify the
+mobile number
+The mobile numbers will be
+enclosed in the dest parameter
+name. For example
+dest=9876543210.
+Not supporting the E.164 format
+dest Yes XXX Not
+applicable
+© PINNACLE 5
+=== PAGE 6 ===
+PINNACLE - JSON
+API
+Parameter Type Description Comments Parameter
+Name
+Is
+Mandatory
+MESSAGE TEXT Message to be sent
+out
+No limitation for the number of
+characters in the message
+msg Yes From Address To specify the
+Header
+Max Length = 15 header Yes Content-Type Content-Type of the
+message
+Content-Type, Data Coding
+Schema (DCS) are interrelated.
+Please refer to the note below.
+This parameter is not applicable
+if the account is enabled to
+identify the Unicode type from
+the messages based on the
+configuration in the
+‘user_config’ table.
+type No Data Coding
+Schema
+To specify the DCS
+Value
+Content-Type, Data Coding
+Schema (DCS) are interrelated.
+Please refer to the note below.
+dcs No Note: Applicable only for the
+‘ADVANCE’ content type.
+Port To specify the
+specific Ports to
+deliver the
+messages on those
+ports
+Max Length = 5
+Min Value = 0
+Max Value = 65535
+port No Send delivery
+notification
+To specify about
+the DLR is to be
+sent back or not. As
+dlr_req No © PINNACLE 6
+Possible values Default
+value
+XXX Not
+applicable
+XXX Not
+applicable
+PLAIN
+FLASH FL
+PLAIN UNICODE BINARY SPU
+FLASH UNICODE FU
+PM
+UC
+BM
+SPECIFIC PORT
+UNICODE
+ADVANCE SPECIFIC PORT SP
+AD
+999 Not
+applicable
+99999 Not
+applicable
+1 / 0 0
+=== PAGE 7 ===
+PINNACLE - JSON
+API
+Parameter Type Description Comments Parameter
+Name
+Is
+Mandatory
+per the account
+level configuration,
+the DLR will be
+sent back in XML
+API.
+Validity Period To specify the
+validity period for
+this message
+request.
+The value will be treated in
+minutes.
+Minimum = 1
+Maximum = 1440 (one day)
+expiry No Append Country
+Code
+To instruct the
+interface to append
+the country code
+passed in all the
+mobile numbers
+passed.
+app_country No Default Country
+Code
+In the case of
+append_country is
+set to 1 then the
+country code
+passed will be
+prepended to the
+mobile number.
+country_cd No © PINNACLE 7
+Possible values Default
+value
+9999 Not
+applicable
+1 / 0 0
+9999 Not
+applicable
+=== PAGE 8 ===
+PINNACLE - JSON
+API
+Parameter Type Description Comments Parameter
+Name
+Is
+Mandatory
+for the given
+template Id.
+Customer
+Reference ID
+A unique id sent by
+the customer for
+every message
+Max Length = 50 cust_ref No DLT Entity Id To specify the DLT
+Entity Id
+dlt_entity_id No DLT Template Id To specify the DLT
+Template Id
+dlt_template_id No Message Msg Tag To specify the
+Message tag
+Max Length = 50 msg_tag No Message Param1 To specify the
+Message Param 1
+Max Length = 100 param1 No Message Param2 To specify the
+Message Param 2
+Max Length = 100 param2 No Message Param3 To specify the
+Message Param 3
+Max Length = 100 param3 No Message Param4 To specify the
+Message Param 4
+Max Length = 200 param4 No © PINNACLE 8
+Possible values Default
+value
+XXX Not
+applicable
+XXX Not
+applicable
+XXX Not
+applicable
+XXX Not
+applicable
+XXX Not
+applicable
+XXX Not
+applicable
+XXX Not
+applicable
+XXX Not
+applicable
+=== PAGE 9 ===
+PINNACLE - JSON
+API
+Parameter Type Description Comments Parameter
+Name
+Is
+Possible values Default
+Mandatory
+value
+Message Param5 To specify the
+Message Param 5
+Max Length = 200 param5 No XXX Not
+applicable
+Message Param6 To specify the
+Message Param 6
+Max Length = 200 param6 No XXX Not
+applicable
+Message Param7 To specify the
+Message Param 7
+Max Length = 200 param7 No XXX Not
+applicable
+Message Param8 To specify the
+Message Param 8
+Max Length = 200 param8 No XXX Not
+applicable
+Message Param9 To specify the
+Message Param 9
+Max Length = 200 param9 No XXX Not
+applicable
+Message Param10 To specify the
+Message Param 10
+Max Length = 200 param10 No XXX Not
+applicable
+Note:
+i. ii. For the Message Text parameter, there is no limitation for the number of characters in the message.
+After the submission of the message to the operator, the operator is the sole responsible for the validity period of the message.
+Note on Content Types
+1. By default, the API assumes that the incoming request is on the UTF-8 charset. If the customer wants to send in a different charset, then they have
+to specify the charset in the HTTP request’s content type.
+2. The content type (type parameter) can be any one of the following.
+© PINNACLE 9
+=== PAGE 10 ===
+PINNACLE - JSON
+API
+Content-Type Value
+a FLASH FL
+b PLAIN PM
+c UNICODE UC
+d BINARY BM
+e FLASH UNICODE FU
+f SPECIFIC PORT SP
+g SPECIFIC PORT UNICODE SPU
+h ADVANCE AD
+3. In the case of the type ‘a’, ‘b’, ‘c’,‘d’ there is no need to set the DCS value.
+4. When the type is ‘e’, then the customers have to specify the DCS value based on the industry standard. The same will be sent to the SMSCs.
+5. Note: The DCS values are applicable only for the ‘ADVANCE’ Content-type.
+© PINNACLE 10
+=== PAGE 11 ===
+PINNACLE - JSON
+API
+Authorization
+• The authorization of user will be done through the accesskey parameter or using the Basic
+Authentication through the HTTP headers.
+• The preferred way is to use the accesskey parameter. As all the requests are received
+through the HTTPS protocol no need worry about the security constraints.
+• In case authorization is using the accesskey parameter, refer to the Request Format for the
+sample given in the next section.
+• In the case of using the Basic Authentication, we need to pass the header as below. The
+Key is the Base64 Encoded value of user and accesskey combination as
+<user>:<accesskey>
+'Authorization': ‘<KEY>'
+Sample JSON API
+Request Format
+POST Method:
+The sample requests of this JSON API will be as follows.
+Request URL http://<domain>/genericapi/JSONGenericReceiver
+Request Value < Actual Input JSON content >
+One 2 One (single message to a single recipient)
+It refers specifically to the sending of a single message to a single recipient.
+{
+"version":"1.0",
+"encrypt":"0",
+"accesskey":"xxxxxxxxxxxxx999xxxxx",
+"messages":[
+{
+"dest":[
+"1234567890"
+],
+"msg":"खुशखब",
+"type":"UC",
+"header":"XXXXXX",
+"app_country":"1",
+"country_cd":" ",
+© PINNACLE 11
+=== PAGE 12 ===
+PINNACLE - JSON
+API
+"dlt_entity_id":"123456789002",
+"dlt_template_id":"1000000000000000029"
+}
+]
+}
+One 2 Many (single message to multiple recipients)
+• One 2 Many SMS is a type of group SMS in which the same message is broadcast to a
+large number of recipients.
+• This feature enables the user to send a single message content to multiple mobile numbers.
+In this scenario, all the predetermined mobile numbers will receive the same format of
+message content.
+• The mobile numbers will be given in the dest parameter and each mobile number will be
+represented as JSON array [“mobile1", "mobile2", "mobile3"]. For example,
+["923456789","987654321"].
+{
+"version":"1.0",
+"accesskey":"xxxxxxxxxxxxx999xxxxx",
+"encrypt":"0",
+"schedule_time":"yyyy-MM-dd HH:mm:ss",
+"messages":[
+{
+"dest":[
+"12345",
+"67890",
+"43567646",
+"5437548"
+],
+"msg":"Sample Text 1",
+"header":"Send 1",
+"type":"PM",
+"dcs":"0",
+"port":"0",
+"dlr_req":"1",
+"expiry":"15",
+"app_country":"1",
+"country_cd":"001",
+"cust_ref":"34343",
+"mag_tag":"Msgtag",
+"param1":"param1",
+"param2":"param2",
+"param3":"param3",
+"param4":"param4",
+"param5":"param5",
+"param6":"param6",
+"param7":"param7",
+"param8":"param8",
+© PINNACLE 12
+=== PAGE 13 ===
+PINNACLE - JSON
+API
+"param9":"param9",
+"param10":"param10"
+}
+]
+}
+Many 2 Many (multiple sets of a specific single message to a specific single number)
+• This feature enables the user to send a specific message content to a specific mobile number
+and another specific message content to another corresponding mobile number.
+• In other words, it is a way of putting the multiple set of one to one messages into a single JSON
+API snippet.
+{
+"version":"1.0",
+"accesskey":"xxxxxxxxxxxxx999xxxxx",
+"encrypt":"0",
+"schedule_time":"yyyy-MM-dd HH:mm:ss",
+"messages":[
+{
+"dest":[
+"1234567890"
+],
+"msg":"Sample Text 1",
+"header":"Send 1",
+"type":"PM",
+"dcs":"0",
+"port":"0",
+"expiry":"15",
+"app_country":"1",
+"country_cd":"001",
+"cust_ref":"34343",
+"msg_tag":"Msgtag",
+"param1":"tag1",
+"param2":"tag2",
+"param3":"tag3",
+"param4":"tag4",
+"param5":"tag5",
+"param6":"param6",
+"param7":"param7",
+"param8":"param8",
+"param9":"param9",
+"param10":"param10"
+},
+{
+"dest":[
+"12345678905"
+],
+"msg":"Sample Text 2",
+"header":"Send 2",
+"type":"PM",
+"dcs":"0",
+"port":"0",
+"expiry":"15",
+"app_country":"1",
+"country_cd":"91",
+© PINNACLE 13
+=== PAGE 14 ===
+PINNACLE - JSON
+API
+"cust_ref":"34343222",
+"msg_tag":"Msgtag",
+"param1":"param1",
+"param2":"param2",
+"param3":"param3",
+"param4":"param4",
+"param5":"param5",
+"param6":"param6",
+"param7":"param7",
+"param8":"param8",
+"param9":"param9",
+"param10":"param10"
+}
+]
+}
+Many 2 many (multiple messages to multiple recipients in a single batch)
+• It refers specifically to the sending of multiple messages to the mobile numbers of a
+predetermined group of recipients.
+• This feature enables the user to send multiple message content to the corresponding
+multiple mobile numbers.
+• The mobile numbers will be represented as JSON array [“mobile1", "mobile2", "mobile3
+"]. For example, ["923456789","987654321"]
+{
+"version":"1.0",
+"accesskey":"xxxxxxxxxxxxx999xxxxx",
+"encrypt":"0",
+"schedule_time":"yyyy-MM-dd HH:mm:ss",
+"messages":[
+{
+"dest":[
+"12345",
+"67890"
+],
+"msg":"Sample Text 1",
+"header":"Send 1",
+"type":"PM",
+"dcs":"0",
+"port":"0",
+"expiry":"15",
+"app_country":"1",
+"country_cd":"001",
+"cust_ref":"34343",
+"msg_tag":"Msgtag",
+"param1":"param1",
+"param2":"param2",
+"param3":"param3",
+"param4":"param4",
+"param5":"param5",
+"param10":"param10"
+},
+{
+"dest":[
+"12345",
+"67890"
+],
+© PINNACLE 14
+=== PAGE 15 ===
+PINNACLE - JSON
+API
+"text":"Sample Text 2",
+"send":"Send 2",
+"type":"PM",
+"dcs":"0",
+"port":"0",
+"dlr_req":"1",
+"app_country":"1",
+"country_cd":"91",
+"cust_ref":"34343222",
+"mag_tag":"tag",
+"param1":"param1",
+"param2":"param2",
+"param10":"param10"
+},
+{
+"dest":[
+"12345",
+"67890"
+],
+"msg":"Sample Text 3",
+"header":"Send 3",
+"type":"PM",
+"dcs":"0",
+"port":"0",
+"expiry":"15",
+"app_country":"1",
+"country_cd":"92",
+"cust_ref":"3434322211",
+"msg_tag":"Msgtag",
+"param1":"param1",
+"param2":"param2",
+"param10":"param10"
+}
+]
+}
+Response Format
+The below section outline the response format for every request that was successfully received by
+the PINNACLE messaging platform.
+Below contents are formatted responses for reference and understanding. In real-time, the
+responses will not be as formatted as shown.
+Note:
+1. 2. All the error responses will be moreover same. But the status code and reason will differ
+for every rejection.
+Some of the failure / rejection will have the req_id in the responses. For others it will be Not
+applicable (N / A).
+Success Response
+© PINNACLE 15
+=== PAGE 16 ===
+PINNACLE - JSON
+API
+The following sample response format would be received when the request was successfully
+accepted by the platform.
+{
+"req_id":"12345678901234567890123",
+"req_time":"yyyy-MM-dd HH:mm:ss.SSS",
+"status":{
+"reason":"Application Accepted",
+"code":"200",
+"info":"ACCEPTED"
+}
+}
+Failure Response
+The following sample response format would be received when the request was not accepted by
+the platform.
+{
+"req_id":"N/A",
+"req_time":"yyyy-MM-dd HH:mm:ss.SSS",
+"status":{
+"reason":"<Error Description>",
+"code":"<Error Code>",
+"info":"REJECTED"
+}
+}
+Status Code Reference
+The following API status and errors codes that you may get in case there is a wrong parameter
+entered or issue with the account:
+200 Success
+302 Invalid JSON Request
+Status Code Status Description
+301 Invalid XML Request
+Version Field missing / Invalid Version
+speicified
+Invalid Request
+Account Deactivated
+303 304 305 306 Access Key missing / Invalid Access Key
+(Invalid Account)
+307 Account Expired
+308 Account Suspended
+309 Account Inactivated
+310 Invalid Encrypt value
+311 Empty Mobile Number
+312 Mobile Number is not valid
+313 Empty Message
+314 Schedule Feature Disabled
+315 Invalid Schedule Time
+316 Exceed Schedule Time
+© PINNACLE 16
+=== PAGE 17 ===
+PINNACLE - JSON
+API
+317 Message Type is not valid
+318 Destination Port is not valid
+319 Expiry Value is not valid
+320 Invalid Expiry Time
+321 Append Country code is not valid
+324 Customer Reference Id exceeds length
+325 Message Send failed - TRA Blockout
+Time
+326 Message Send failed - Schedule Time is
+with in TRA Blockout Time
+328 Invalid Data Coding Value
+329 Invalid Header - Empty Header
+330 Invalid Header
+331 Unauthorized Request
+335 Empty Reporting Key
+336 DLT Entity Id is not valid
+337 DLT Template Id is not valid
+338 Invalid Source IP
+339 API Service Disabled
+340 International Service Disabled
+341 Invalid Country Code
+398 Internal Server Error
+399 Unknown Error Code
+Sample Format of Possible Responses
+The possible responses will be as follows
+Success
+Error Code: 200 Description: The message is successfully accepted by the interface and proceed
+for the further processing.
+{
+"req_id":"12345678901234567890123",
+"req_time":"yyyy-MM-dd HH:mm:ss.SSS", "status":{
+"reason":"Application Accepted", "code":"200",
+"info":"ACCEPTED"
+}
+}
+Invalid XML Version
+Error Code: 301 Description: This error response is thrown when the request XML is not in the
+expected format. Applicable for XML Requests.
+© PINNACLE 17
+=== PAGE 18 ===
+PINNACLE - JSON
+API
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS",
+"status": {
+"reason": "Invalid XML Request",
+"code": "301",
+"info": "REJECTED"
+}
+}
+Invalid JSON Version
+Error Code: 302 Description: This error response is thrown when the request JSON is not proper
+JSON format. Applicable for the JSON Request.
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Invalid JSON Request", "code":
+"302",
+"info": "REJECTED"
+}
+}
+Invalid API Version
+Error Code: 303 Description: This error response is thrown when the user didn’t provide the
+version parameter.
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Invalid Version ( Version field is missing )", "code": "303",
+"info": "REJECTED"
+}
+}
+Error Code: 303 Description: This error response is thrown when the user entered an invalid API
+version
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Invalid Version", "code": "303",
+"info": "REJECTED"
+}
+© PINNACLE 18
+=== PAGE 19 ===
+PINNACLE - JSON
+API
+}
+Invalid Request
+Error Code: 304 Description: This error response is thrown when the application is not able to
+parse the QueryString request..
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Invalid Request", "code": "304",
+"info": "REJECTED"
+}
+}
+Account Deactivated
+Error Code: 305 Description: This error response is thrown when the Access key is valid but the
+account is deactivated.
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Account Deactivated ( Account Deactivated )", "code": "305",
+"info": "REJECTED"
+}
+}
+Invalid Credential
+Error Code: 306 Description: This error response is thrown when the user didn’t provide the access
+key parameter
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Invalid Credentials ( Access key field is missing )", "code": "306",
+"info": "REJECTED"
+}
+}
+© PINNACLE 19
+=== PAGE 20 ===
+PINNACLE - JSON
+API
+Error Code: 306 Description: This error response is thrown when the user provided access key
+parameter is not valid
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Invalid Credentials ( Account Invalid )", "code": "306",
+"info": "REJECTED"
+}
+}
+Account Expired
+Error Code: 307 Description: This error response is thrown when the Access key is valid but the
+account is expired.
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Account expired ( Account Expired )", "code": "307",
+"info": "REJECTED"
+}
+}
+Account Suspended
+Error Code: 308 Description: This error response is thrown when the Access key is valid but the
+account is expired.
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Account Suspended ( Account Suspended )", "code": "308",
+"info": "REJECTED"
+}
+}
+Account Inactivated
+Error Code: 309 Description: This error response is thrown when the Access key is valid but the
+account is in inactive mode.
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS",
+© PINNACLE 20
+=== PAGE 21 ===
+PINNACLE - JSON
+API
+"status": {
+"reason": "Account Inactive ( Account Inactive )",
+"code": "308",
+"info": "REJECTED"
+}
+}
+Invalid Encrypt Value
+Error Code: 310 Description: This error response is thrown when the encrypt parameter is passed
+and not having predefined values.
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Invalid Encrypt value", "code": "310",
+"info": "REJECTED"
+}
+}
+Empty Mobile Number
+Error Code: 311 Description: This error response is thrown when the dest parameter is not passed
+{
+"req_id": "1234567890123456789012",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Empty Mobile Number", "code":
+"311",
+"info": "REJECTED"
+}
+}
+Invalid Mobile Number
+Error Code: 312 Description: This error response is thrown when the dest parameter is passed
+and the mobile not does meet the required lengths.
+{
+"req_id": "1234567890123456789012",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Mobile Number is not valid", "code": "312",
+"info": "REJECTED"
+}
+}
+© PINNACLE 21
+=== PAGE 22 ===
+PINNACLE - JSON
+API
+Empty Message
+Error Code: 313 Description: This error response is thrown when the dest parameter is passed
+and the mobile not does meet the required lengths.
+{
+"req_id": "1234567890123456789012",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Empty Message", "code":
+"313",
+"info": "REJECTED"
+}
+}
+Schedule Feature Disabled
+Error Code: 314 Description: This error response is thrown when the request is trying to schedule
+a message but the account is not having the schedule feature enabled.
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Schedule Feature Disabled", "code": "314",
+"info": "REJECTED"
+}
+}
+Invalid Schedule Time
+Error Code: 315 Description: This error response is thrown when the request is trying to schedule
+a message and the schedule time not in a proper format.
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Invalid schedule time", "code": "315",
+"info": "REJECTED"
+}
+}
+Exceed Schedule Time
+Error Code: 316 Description: This error response is thrown when the request is trying to schedule
+a message and the schedule time is beyond the applicable schedule interval.
+{
+© PINNACLE 22
+=== PAGE 23 ===
+PINNACLE - JSON
+API
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS",
+"status": {
+"reason": "Exceed Schedule Time",
+"code": "316",
+"info": "REJECTED"
+}
+}
+Invalid Message Type
+Error Code: 317 Description: This error response is thrown when the request is having invalid
+message type than the predefined one.
+{
+"req_id": "12345678901234567890123",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Message Type is not valid", "code": "317",
+"info": "REJECTED"
+}
+}
+Destination Port Invalid
+Error Code: 318 Description: This error response is thrown when the request is having port specific
+message type and invalid port is specified.
+{
+"req_id": "12345678901234567890123",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Destination Port is not valid", "code": "318",
+"info": "REJECTED"
+}
+}
+Invalid Expire Value
+Error Code: 319 Description: This error response is thrown when the request is having expiry
+parameter, but it is not a valid number.
+{
+"req_id": "12345678901234567890123",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Expiry Value is not valid", "code": "319",
+"info": "REJECTED"
+}
+© PINNACLE 23
+=== PAGE 24 ===
+PINNACLE - JSON
+API
+}
+Invalid Expire Time
+Error Code: 320 Description: This error response is thrown when the request is having expiry
+parameter, but it is not within the applicable time range.
+{
+"req_id": "12345678901234567890123",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Invalid Expiry Time", "code": "320",
+"info": "REJECTED"
+}
+}
+Invalid Append Country Code
+Error Code: 321 Description: This error response is thrown when the request is having value other
+than specified for the app_country parameter.
+{
+"req_id": "12345678901234567890123",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Append Country code is not valid", "code": "321",
+"info": "REJECTED"
+}
+}
+Customer Reference Id exceeds length
+Error Code: 324 Description: This error response is thrown when the request is having customer
+reference id more length than allowed length.
+{
+"req_id": "12345678901234567890123",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Customer Reference Id exceeds length", "code": "324",
+"info": "REJECTED"
+}
+}
+© PINNACLE 24
+=== PAGE 25 ===
+PINNACLE - JSON
+API
+TRA Blockout
+Error Code: 325 Description: This error response is thrown when the request within the TRA
+blockout time.
+{
+"req_id": "12345678901234567890123",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Message Send failed - TRA Blockout Time", "code": "325",
+"info": "REJECTED"
+}
+}
+Schedule Time in TRA Blockout
+Error Code: 326 Description: This error response is thrown when the request try to schedule the
+message within the TRA blockout time.
+{
+"req_id": "12345678901234567890123",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Message Send failed - Schedule Time is with in TRA Blockout Time",
+"code": "326", "info":
+"REJECTED"
+}
+}
+Empty Header
+Error Code: 329 Description: This error response is thrown when the request has an Empty
+Header.
+{
+© PINNACLE 25
+=== PAGE 26 ===
+PINNACLE - JSON
+API
+"req_id": "12345678901234567890123",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS",
+"status": {
+"reason": "Invalid Header - Empty Header",
+"code": "329",
+"info": "REJECTED"
+}
+}
+Invalid Header
+Error Code: 330 Description: This error response is thrown when the request does not have the a
+proper header as per the specification.
+{
+"req_id": "12345678901234567890123",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Invalid Header", "code":
+"330",
+"info": "REJECTED"
+}
+}
+Unauthorized Request
+Error Code: 331 Description: This error response is thrown when the request has received in non
+specified segment type. For Example: Promo messages in OTP segments.
+{
+"req_id": "12345678901234567890123",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Unauthorized Request", "code":
+"331",
+"info": "REJECTED"
+}
+}
+Invalid DLT Entity Id
+Error Code: 336 Description: This error response is thrown when the request has passed an DLT
+Entity ID and that is not in proper length.
+{
+"req_id": "12345678901234567890123",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "DLT Entity Id is not valid", "code": "336",
+"info": "REJECTED"
+}
+© PINNACLE 26
+=== PAGE 27 ===
+PINNACLE - JSON
+API
+}
+Invalid DLT Template Id
+Error Code: 337 Description: This error response is thrown when the request has passed an DLT
+Template ID and that is not in proper length.
+{
+"req_id": "12345678901234567890123",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "DLT Template Id is not valid", "code": "337",
+"info": "REJECTED"
+}
+}
+Invalid Source IP
+Error Code: 338 Description: This error response is thrown when the request received from a non
+whiltlisted IP for that customer.
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Invalid source IP", "code": "338",
+"info": "REJECTED"
+}
+}
+API Service Disabled
+Error Code: 339 Description: This error response is thrown when the user does not have API
+Service enabled.
+{
+"req_id": "N/A",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "API Service Disabled", "code": "339",
+"info": "REJECTED"
+}
+}
+Invalid Country Code
+© PINNACLE 27
+=== PAGE 28 ===
+PINNACLE - JSON
+API
+Error Code: 341 Description: This error response is thrown when the request is having empty value
+for the country_cd parameter.
+{
+"req_id": "12345678901234567890123",
+"req_time": "yyyy-MM-dd HH:mm:ss.SSS", "status": {
+"reason": "Invalid Country code", "code": "341",
+"info": "REJECTED"
+}
+}
+Internal Error
+Error Code: 398 Description: This error response is thrown whenever an internal error occurs.
+{
+"req_id":"N/A",
+"req_time":"yyyy-MM-dd HH:mm:ss.SSS", "status":{
+"reason":"Internal Error", "code":"398",
+"info":"REJECTED"
+}
+}
+Unknown Error Code
+Error Code: 399 Description: This error response is thrown when unable to process the request due
+to some reason.
+{
+"req_id":"N/A",
+"req_time":"yyyy-MM-dd HH:mm:ss.SSS", "status":{
+"reason":"Unknown Error Code",
+"code":"399", "info":"REJECTED"
+}
+}
+© PINNACLE 28
+--- END PDF TEXT ---
